@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phoenix Computers</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --brand:#007BFF;
+      --accent:#FF6F00;
+      --highlight:#FFDD57;
+      --text:#333;
+      --bg:#fafafa;
+    }
+    *{box-sizing:border-box}
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--brand);
+      color: white;
+      padding: 12px 8%;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+    header .logo { display: flex; align-items: center; }
+    header .logo img { height: 50px; margin-right: 10px; border-radius: 8px; }
+    header nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 20px;
+      font-weight: 600;
+      transition: color 0.3s, border-bottom 0.3s;
+      padding-bottom: 4px;
+    }
+    header nav a:hover,
+    header nav a.active {
+      color: var(--highlight);
+      border-bottom: 2px solid var(--highlight);
+    }
+
+    .highlight {
+      background:var(--highlight); 
+      color:#222; 
+      text-align:center; 
+      font-weight:600; 
+      padding:8px 15px; 
+      font-size:16px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* Scroll banner (editable from admin) */
+    .marquee-wrap{
+      overflow:hidden;
+      background:#fff;
+      border-top:1px solid rgba(0,0,0,.06);
+      border-bottom:1px solid rgba(0,0,0,.06);
+    }
+    .marquee{
+      white-space:nowrap;
+      display:inline-block;
+      padding:10px 0;
+      will-change: transform;
+      animation: scrollLeft 20s linear infinite;
+    }
+    .marquee:hover{ animation-play-state: paused; }
+    .marquee span{
+      margin-right: 60px;
+      color:#111;
+      font-weight:600;
+    }
+    @keyframes scrollLeft{
+      from{ transform: translateX(100%); }
+      to{ transform: translateX(-100%); }
+    }
+
+    .section { padding: 70px 8%; }
+    .hero {
+      background: linear-gradient(to right, var(--brand), var(--accent));
+      color: white;
+      padding: 120px 10%;
+      text-align: center;
+      border-radius: 0 0 50px 50px;
+    }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 10px; }
+    .hero p { font-size: 1.2rem; }
+
+    .courses {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+    }
+    .course {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .course:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .course a {
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+    .gallery img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      transition: transform 0.3s;
+      cursor: pointer;
+      background:#eee;
+    }
+    .gallery img:hover { transform: scale(1.05); }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      padding-top: 60px;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.9);
+      text-align: center;
+    }
+    .lightbox img {
+      max-width: 80%;
+      max-height: 80%;
+      border-radius: 12px;
+    }
+    .lightbox .close,
+    .lightbox .prev,
+    .lightbox .next {
+      position: absolute;
+      top: 50%;
+      color: white;
+      font-size: 2rem;
+      font-weight: bold;
+      padding: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .lightbox .close { top: 20px; right: 30px; font-size: 2.5rem; }
+    .lightbox .prev { left: 5%; transform: translateY(-50%); }
+    .lightbox .next { right: 5%; transform: translateY(-50%); }
+
+    footer {
+      background: #333;
+      color: white;
+      text-align: center;
+      padding: 25px 10px;
+    }
+    footer a { color: var(--highlight); margin: 0 10px; text-decoration: none; }
+
+    /* Back to top button */
+    #topBtn {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: var(--brand);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      padding: 15px;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      display: none;
+      transition: background 0.3s;
+    }
+    #topBtn:hover { background: #0056b3; }
+
+    /* Enquiry Form Modal */
+    #formModal {
+      display:none;
+      position:fixed; z-index:3000;
+      left:0; top:0;
+      width:100%; height:100%;
+      background:rgba(0,0,0,0.7);
+      text-align:center;
+      padding-top:60px;
+    }
+    #formModal .formBox {
+      background:white;
+      margin:auto;
+      padding:20px;
+      border-radius:12px;
+      width:90%; max-width:700px;
+      position:relative;
+    }
+    #formModal .closeBtn {
+      position:absolute;
+      top:15px; right:20px;
+      font-size:28px;
+      font-weight:bold;
+      color:#333;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <img src="phoenix-logo.jpg" alt="Phoenix Logo" />
+      <strong>Phoenix Computers</strong>
+    </div>
+    <nav>
+      <a href="#home" class="active">Home</a>
+      <a href="#about">About</a>
+      <a href="#courses">Courses</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#contact">Contact</a>
+      <a href="admin.html" style="margin-left:26px;opacity:.9;">Admin</a>
+    </nav>
+  </header>
+
+  <!-- Highlight Info -->
+  <div class="highlight">
+    ⭐ MKCL'S Authorized Learning Center - 34210095 ⭐
+  </div>
+
+  <!-- Editable scroll banner (content managed via admin.html -> localStorage) -->
+  <div class="marquee-wrap" aria-label="Important information">
+    <div class="marquee"><span id="scrollText">Admissions open for MS-CIT • New batch starts soon • Call +91-9890072255</span></div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <h1>Welcome to Phoenix Computers</h1>
+    <p>The best computer training institute in Chimur!</p>
+  </section>
+
+  <!-- About -->
+  <section class="section" id="about">
+    <h2>About Us</h2>
+    <p>Phoenix Computers is proud to celebrate 25 successful years of excellence in computer education in Chimur!
+       We have empowered thousands of students with digital skills and continue to lead the way in IT learning and innovation.</p>
+  </section>
+
+  <!-- Courses -->
+  <section class="section" id="courses">
+    <h2>Our Courses</h2>
+    <div class="courses">
+      <div class="course">📘 <a href="https://mscit.mkcl.org/" target="_blank">MS-CIT</a></div>
+      <div class="course">📊 <a href="https://klic.mkcl.org/klic-courses/tally-prime-with-gst" target="_blank">Tally with GST</a></div>
+      <div class="course">🎨 <a href="https://klic.mkcl.org/klic-courses/advanced-graphics-design" target="_blank">DTP (CorelDraw, Photoshop)</a></div>
+      <div class="course">💻 <a href="https://klic.mkcl.org/klic-courses/c-programming" target="_blank">C Programming</a></div>
+      <div class="course">📐 <a href="https://klic.mkcl.org/klic-courses/c-cpp-programming" target="_blank">C++ Programming</a></div>
+      <div class="course">🐍 <a href="https://klic.mkcl.org/klic-courses/python" target="_blank">Python Programming</a></div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section" id="gallery">
+    <h2>Gallery</h2>
+    <p>Take a look at our classroom activities, student achievements, and memorable events.</p>
+    <div class="gallery" id="galleryGrid">
+      <!-- Images injected by JS (from localStorage or defaults) -->
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <span class="close" onclick="closeLightbox()">&times;</span>
+    <span class="prev" onclick="changeSlide(-1)">&#10094;</span>
+    <img id="lightbox-img" src="" alt="Gallery image large">
+    <span class="next" onclick="changeSlide(1)">&#10095;</span>
+  </div>
+
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <h2>Contact Us</h2>
+    <p><strong>Address:</strong> Nutan Adarsha Colony, Near Bus Stand, Chimur, Maharashtra 442903</p>
+    <p><strong>Phone:</strong> <a href="tel:+919890072255">+91-9890072255</a></p>
+    <p><strong>Email:</strong> <a href="mailto:pcechimur@gmail.com">pcechimur@gmail.com</a></p>
+
+    <!-- Enquiry Button -->
+    <button onclick="openForm()" style="
+      background:var(--brand);color:white;border:none;
+      padding:12px 25px;border-radius:8px;
+      font-size:16px;cursor:pointer;
+      box-shadow:0 3px 8px rgba(0,0,0,0.2);
+    ">📩 Enquiry Form</button>
+
+    <!-- Google Maps Embed -->
+    <div style="margin-top:30px;">
+      <h3>Find Us on Map</h3>
+      <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3720.8920595819554!2d79.385!3d20.466!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjDCsDI3JzU3LjYiTiA3OcKwMjMnMDYuMCJF!5e0!3m2!1sen!2sin!4v1695728999999"
+        width="100%" height="350" style="border:0; border-radius:12px;" allowfullscreen="" loading="lazy">
+      </iframe>
+      <p><a href="https://maps.app.goo.gl/9sQQsEFJAeEDAanV8" target="_blank">📍 Open in Google Maps</a></p>
+    </div>
+  </section>
+
+  <!-- Popup Modal -->
+  <div id="formModal">
+    <div class="formBox">
+      <span class="closeBtn" onclick="closeForm()">&times;</span>
+      <h3 style="margin-bottom:15px;">Student Enquiry Form</h3>
+      <iframe src="https://forms.gle/faLPNtZHYcjW2wvW7" 
+              width="100%" height="500" frameborder="0"
+              marginheight="0" marginwidth="0">Loading…</iframe>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Phoenix Computers. All rights reserved.</p>
+    <div style="margin-top:10px;">
+      Visitors Count:
+      <img src="https://hitwebcounter.com/counter/counter.php?page=123456&style=0006&nbdigits=5&type=page&initCount=0" 
+           title="Web Counter" alt="visitor counter" />
+    </div>
+    <div style="margin-top:15px;">
+      <a href="https://www.facebook.com/pcechimur/" target="_blank">Facebook</a> | 
+      <a href="https://www.instagram.com/phoenix_chimur/" target="_blank">Instagram</a> | 
+      <a href="https://wa.me/7038672255" target="_blank">WhatsApp</a>
+    </div>
+  </footer>
+
+  <!-- Back to Top Button -->
+  <button onclick="window.scrollTo({top: 0, behavior: 'smooth'});" id="topBtn" aria-label="Back to top">↑</button>
+
+  <script>
+    // Back-to-top button
+    window.addEventListener('scroll', function() {
+      document.getElementById("topBtn").style.display =
+        document.documentElement.scrollTop > 200 ? "block" : "none";
+    });
+
+    // Lightbox functionality
+    let currentSlide = 0;
+    let images = []; // filled after gallery render
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+
+    function openLightbox(index) {
+      currentSlide = index;
+      lightbox.style.display = "block";
+      lightboxImg.src = images[currentSlide];
+    }
+    function closeLightbox() {
+      lightbox.style.display = "none";
+    }
+    function changeSlide(n) {
+      currentSlide = (currentSlide + n + images.length) % images.length;
+      lightboxImg.src = images[currentSlide];
+    }
+
+    // Enquiry Form Modal
+    function openForm() {
+      document.getElementById("formModal").style.display = "block";
+    }
+    function closeForm() {
+      document.getElementById("formModal").style.display = "none";
+    }
+    window.addEventListener('click', function(event) {
+      if (event.target == document.getElementById("formModal")) {
+        closeForm();
+      }
+    });
+
+    // ======= CMS (demo) hooks =======
+    const defaultBanner = "Admissions open for MS-CIT • New batch starts soon • Call +91-9890072255";
+    function loadBanner() {
+      const txt = localStorage.getItem('scrollBannerText') || defaultBanner;
+      document.getElementById('scrollText').textContent = txt;
+    }
+
+    function loadGallery() {
+      const grid = document.getElementById('galleryGrid');
+      grid.innerHTML = "";
+      let stored = [];
+      try {
+        stored = JSON.parse(localStorage.getItem('galleryImages') || "[]");
+      } catch(e){ stored = []; }
+      
+      if (!Array.isArray(stored) || stored.length === 0) {
+        images = ["gallery1.jpg","gallery2.jpg","gallery3.jpg"];
+      } else {
+        images = stored;
+      }
+      images.forEach((src, i)=>{
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = "Gallery image " + (i+1);
+        img.loading = "lazy";
+        img.addEventListener('click', ()=>openLightbox(i));
+        grid.appendChild(img);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      loadBanner();
+      loadGallery();
+    });
+  </script>
+</body>
+</html>
